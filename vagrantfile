@@ -1,0 +1,109 @@
+Vagrant.configure("2") do |config|
+  config.vm.box = "generic/rocky9"
+
+  # ----------------------------
+  # Lab Toggles
+  # ----------------------------
+  INSTALL_K8S_PACKAGES = true
+  INIT_CONTROL_PLANE  = true
+  JOIN_WORKERS        = true
+  INSTALL_CNI         = true
+
+  # ----------------------------
+  # Global VM Settings
+  # ----------------------------
+  config.ssh.insert_key = false
+  config.vm.synced_folder "keys", "/tmp/lab-keys"
+
+  # ----------------------------
+  # Shared Provisioning
+  # ----------------------------
+  config.vm.provision "shell", path: "scripts/00-common.sh"
+
+  if INSTALL_K8S_PACKAGES
+    config.vm.provision "shell", path: "scripts/10-k8s-prereqs.sh"
+    config.vm.provision "shell", path: "scripts/20-install-k8s.sh"
+  end
+
+  # ----------------------------
+  # Control Plane
+  # ----------------------------
+  config.vm.define "control-plane" do |control|
+    control.vm.hostname = "control-plane"
+
+    control.vm.network "public_network"
+    control.vm.network "private_network", ip: "192.168.56.10"
+
+    if INIT_CONTROL_PLANE
+      control.vm.provision "shell", path: "scripts/30-init-control-plane.sh"
+    end
+
+    if INSTALL_CNI
+      control.vm.provision "shell", path: "scripts/50-install-cni.sh"
+    end
+
+    control.vm.provider "virtualbox" do |vb|
+      vb.name = "control-plane"
+      vb.memory = 4096
+      vb.cpus = 2
+    end
+  end
+
+  # ----------------------------
+  # Worker 1
+  # ----------------------------
+  config.vm.define "worker1" do |worker|
+    worker.vm.hostname = "worker1"
+
+    worker.vm.network "public_network"
+    worker.vm.network "private_network", ip: "192.168.56.11"
+
+    if JOIN_WORKERS
+      worker.vm.provision "shell", path: "scripts/40-join-worker.sh"
+    end
+
+    worker.vm.provider "virtualbox" do |vb|
+      vb.name = "worker1"
+      vb.memory = 4096
+      vb.cpus = 2
+    end
+  end
+
+  # ----------------------------
+  # Worker 2
+  # ----------------------------
+  config.vm.define "worker2" do |worker|
+    worker.vm.hostname = "worker2"
+
+    worker.vm.network "public_network"
+    worker.vm.network "private_network", ip: "192.168.56.12"
+
+    if JOIN_WORKERS
+      worker.vm.provision "shell", path: "scripts/40-join-worker.sh"
+    end
+
+    worker.vm.provider "virtualbox" do |vb|
+      vb.name = "worker2"
+      vb.memory = 4096
+      vb.cpus = 2
+    end
+  end
+
+  # ----------------------------
+  # Tools / Admin Workstation
+  # ----------------------------
+  config.vm.define "tools" do |tools|
+    tools.vm.hostname = "tools"
+
+    tools.vm.network "public_network"
+    tools.vm.network "private_network", ip: "192.168.56.20"
+
+    tools.vm.provision "shell", path: "scripts/90-tools.sh"
+
+    tools.vm.provider "virtualbox" do |vb|
+      vb.name = "tools"
+      vb.memory = 2048
+      vb.cpus = 2
+    end
+  end
+end
