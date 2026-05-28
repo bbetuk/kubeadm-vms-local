@@ -6,7 +6,7 @@ echo "=== 40-join-worker.sh: joining worker node to cluster ==="
 
 CONTROL_PLANE_HOST="control-plane"
 JOIN_COMMAND_FILE="/tmp/join-command.sh"
-SSH_KEY="/tmp/lab-keys/lab_rsa"
+SSH_KEY="/tmp/lab-keys/id_rsa"
 
 # Prevent rerunning kubeadm join
 if [ -f /etc/kubernetes/kubelet.conf ]; then
