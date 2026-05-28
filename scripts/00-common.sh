@@ -36,8 +36,10 @@ dnf install -y \
 
 # Install shared lab SSH public key
 mkdir -p /home/vagrant/.ssh
+touch /home/vagrant/.ssh/authorized_keys
 
-cat /tmp/lab-keys/lab_rsa.pub >> /home/vagrant/.ssh/authorized_keys
+grep -qxF "$(cat /tmp/lab-keys/id_rsa.pub)" /home/vagrant/.ssh/authorized_keys || \
+  cat /tmp/lab-keys/id_rsa.pub >> /home/vagrant/.ssh/authorized_keys
 
 chown -R vagrant:vagrant /home/vagrant/.ssh
 

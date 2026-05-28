@@ -3,6 +3,8 @@ set -euxo pipefail
 
 echo "=== 50-install-cni.sh: installing Calico CNI ==="
 
+export KUBECONFIG=/etc/kubernetes/admin.conf
+
 CALICO_VERSION="v3.30.3"
 
 kubectl apply -f "https://raw.githubusercontent.com/projectcalico/calico/${CALICO_VERSION}/manifests/calico.yaml"

@@ -16,6 +16,7 @@ Install:
 
 - VirtualBox
 - Vagrant
+- Generate local keys. Run script keys/generate-keys.sh
 
 Networking assumptions:
 
@@ -121,6 +122,9 @@ vagrant status
 vagrant global-status # Status outside current folder
 vagrant up <name>
 vagrant up <name of single vm>
+vagrant halt
+vagrant suspend # snapshot ram
+vagrant resume # Resume from suspend
 vagrant destroy <name>
 vagrant destroy -f # Destroy all VMs created by vagrant
 vagrant ssh-config <name> # View ssh information

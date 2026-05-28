@@ -30,4 +30,7 @@ EOF
 # Restore ownership after root provisioning modified .bashrc
 chown vagrant:vagrant /home/vagrant/.bashrc
 
+# Make bridged network helper executable
+chmod +x /home/vagrant/prefer-bridged-network.sh
+
 echo "=== 90-tools.sh complete ==="

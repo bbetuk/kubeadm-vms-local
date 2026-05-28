@@ -92,13 +92,23 @@ Vagrant.configure("2") do |config|
   # ----------------------------
   # Tools / Admin Workstation
   # ----------------------------
+
   config.vm.define "tools" do |tools|
     tools.vm.hostname = "tools"
 
     tools.vm.network "public_network"
     tools.vm.network "private_network", ip: "192.168.56.20"
 
+    # Copy helper script to tools VM
+    tools.vm.provision "file",
+    source: "scripts/prefer-bridged-network.sh",
+    destination: "/home/vagrant/prefer-bridged-network.sh"
+
     tools.vm.provision "shell", path: "scripts/90-tools.sh"
+
+    if INIT_CONTROL_PLANE
+      tools.vm.provision "shell", path: "scripts/95-configure-kubectl.sh"
+    end
 
     tools.vm.provider "virtualbox" do |vb|
       vb.name = "tools"
